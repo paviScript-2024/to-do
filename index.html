@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maeum Note · Daily</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--hanji:#f4efe4;--paper:#fcfaf5;--ink:#2e2b27;--muted:#86776f;--celadon:#a9c4b1;--blush:#f2c4d1;--ochre:#c9a27a;--dancheong:#b4553f;--line:#e2d9c6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px;font-family:'Noto Sans KR',sans-serif;color:var(--ink);
+background:radial-gradient(circle at 15% 5%,#ffffff99,transparent 40%),radial-gradient(circle at 90% 95%,#a9c4b144,transparent 45%),var(--hanji)}
+h1,h2{font-family:'Nanum Myeongjo',serif;margin:0;font-weight:700}
+header{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;margin-bottom:20px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--celadon) 0 25%,var(--blush) 25% 50%,var(--ochre) 50% 75%,var(--dancheong) 75%)}
+header h1{font-size:28px;letter-spacing:.06em}
+header small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:320px 1fr 320px;gap:22px;height:calc(100vh - 130px);min-height:520px}
+.panel{background:var(--paper);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:4px;border-radius:4px;padding:18px;display:flex;flex-direction:column;min-height:0;box-shadow:0 10px 26px -18px #4a3f2e}
+.panel h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dancheong)}
+.panel h2 small{font-family:'Noto Sans KR',sans-serif;font-size:12px;color:var(--muted);margin-left:auto}
+input,textarea,button{font:inherit;color:inherit}
+input[type=text],#note-title,#note-body{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:8px 2px;outline:none}
+input[type=text]:focus,#note-title:focus,#note-body:focus{border-bottom-color:var(--celadon)}
+#note-body{flex:0 0 130px;resize:none;margin-top:8px}
+button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;background:#fff;white-space:nowrap}
+button:hover{border-color:var(--celadon)}
+button.primary{background:var(--celadon);border-color:var(--celadon)}
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.list{flex:1;overflow:auto;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row span{flex:1;word-break:keep-all}
+.row.done span{text-decoration:line-through;color:var(--muted)}
+.row input{accent-color:var(--celadon);width:16px;height:16px}
+.x{border:0;padding:0 4px;color:var(--muted);font-size:18px;background:none;border-radius:0}
+.x:hover{color:var(--dancheong);border:0}
+.empty{color:var(--muted);text-align:center;margin-top:30px;font-family:'Nanum Myeongjo',serif}
+.note-item{padding:10px 8px;border-left:3px solid transparent;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line)}
+.note-item:hover{background:#f1ece0}
+.note-item.on{border-left-color:var(--dancheong);background:#f1ece0}
+.note-item small{color:var(--muted);font-size:12px}
+.board{position:relative;flex:1;overflow:hidden;border-radius:3px;border:1px dashed #cbbfa6;min-height:400px;
+background-color:#fdfcf8;background-image:linear-gradient(#ebe4d4 1px,transparent 1px),linear-gradient(90deg,#ebe4d4 1px,transparent 1px);background-size:40px 40px}
+.card{position:absolute;cursor:grab;touch-action:none;box-shadow:0 8px 16px -10px #3a2f20aa;user-select:none}
+.card:active{cursor:grabbing;box-shadow:0 18px 30px -12px #3a2f20cc}
+.card::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:18px;margin-left:-32px;background:#ffffffb3;transform:rotate(-2deg);pointer-events:none}
+.card.sticky{width:170px;min-height:130px;padding:16px 14px 12px;font-family:'Nanum Myeongjo',serif;font-size:16px;line-height:1.5}
+.card.sticky p{margin:0;min-height:100px;outline:none;white-space:pre-wrap;word-break:keep-all;cursor:text}
+.card.image{background:#fff;padding:8px}
+.card.image img{display:block;width:200px;pointer-events:none}
+.card .x{position:absolute;top:4px;right:6px;width:22px;height:22px;padding:0;line-height:20px;text-align:center;background:#fffc;border-radius:50%;font-size:15px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr;height:auto}.board{min-height:480px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maeum Note <small>Daily Hanji · one step at a time</small></h1>
+  <small id="today"></small>
+</header>
+
+<main class="grid">
+  <section class="panel">
+    <h2>To-Do <small>Tasks</small></h2>
+    <form id="todo-form" style="display:flex;gap:8px">
+      <input type="text" id="todo-input" placeholder="What's next?">
+      <button class="primary">Add</button>
+    </form>
+    <div class="list" id="todo-list"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Vision Board <small>Dreams</small></h2>
+    <div class="tools">
+      <button id="add-sticky">+ Sticky</button>
+      <button id="add-img-btn">+ Photo</button>
+      <input type="file" id="img-file" accept="image/*" hidden>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Notes <small>Ideas</small></h2>
+    <div class="tools">
+      <button id="note-new">New</button>
+      <button id="note-del">Delete</button>
+      <button class="primary" id="note-save">Save</button>
+    </div>
+    <input type="text" id="note-title" placeholder="Title">
+    <textarea id="note-body" placeholder="Write your thoughts..."></textarea>
+    <div class="list" id="note-list"></div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const COLORS = ['#f3e3a1', '#cfe3d4', '#f4d0c8', '#d9e4f2', '#ece2f5'];
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = async (method, url, body) => {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  return r.status === 204 ? null : r.json();
+};
+
+let todos = [], notes = [], board = null, selNote = null, z = 1, drag = null;
+
+/* ---------- TO-DO ---------- */
+function renderTodos() {
+  $('#todo-list').innerHTML = todos.map((t) => `
+    <div class="row ${t.done ? 'done' : ''}">
+      <input type="checkbox" class="tchk" data-id="${t.id}" ${t.done ? 'checked' : ''}>
+      <span>${esc(t.text)}</span>
+      <button class="x tdel" data-id="${t.id}">×</button>
+    </div>`).join('') || '<p class="empty">Add your first task ✿</p>';
+}
+
+$('#todo-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('#todo-input').value.trim();
+  if (!text) return;
+  todos.push(await api('POST', '/api/todos', { text, done: false }));
+  $('#todo-input').value = '';
+  renderTodos();
+};
+
+$('#todo-list').onchange = async (e) => {
+  if (!e.target.matches('.tchk')) return;
+  const t = todos.find((x) => x.id === e.target.dataset.id);
+  t.done = e.target.checked;
+  await api('PUT', `/api/todos/${t.id}`, { done: t.done });
+  renderTodos();
+};
+
+$('#todo-list').onclick = async (e) => {
+  const b = e.target.closest('.tdel');
+  if (!b) return;
+  await api('DELETE', `/api/todos/${b.dataset.id}`);
+  todos = todos.filter((t) => t.id !== b.dataset.id);
+  renderTodos();
+};
+
+/* ---------- NOTES ---------- */
+function renderNotes() {
+  $('#note-list').innerHTML = notes.slice().reverse().map((n) => `
+    <div class="note-item ${n.id === selNote ? 'on' : ''}" data-id="${n.id}">
+      <b>${esc(n.title || 'Untitled')}</b>
+      <small>${new Date(n.createdAt).toLocaleDateString('en-US')}</small>
+    </div>`).join('');
+}
+
+function clearNoteForm() {
+  selNote = null;
+  $('#note-title').value = '';
+  $('#note-body').value = '';
+  renderNotes();
+}
+
+$('#note-list').onclick = (e) => {
+  const el = e.target.closest('.note-item');
+  if (!el) return;
+  const n = notes.find((x) => x.id === el.dataset.id);
+  selNote = n.id;
+  $('#note-title').value = n.title || '';
+  $('#note-body').value = n.body || '';
+  renderNotes();
+};
+
+$('#note-new').onclick = clearNoteForm;
+
+$('#note-save').onclick = async () => {
+  const data = { title: $('#note-title').value.trim(), body: $('#note-body').value };
+  if (selNote) {
+    const n = await api('PUT', `/api/notes/${selNote}`, data);
+    notes[notes.findIndex((x) => x.id === selNote)] = n;
+  } else {
+    const n = await api('POST', '/api/notes', data);
+    notes.push(n);
+    selNote = n.id;
+  }
+  renderNotes();
+};
+
+$('#note-del').onclick = async () => {
+  if (!selNote) return;
+  await api('DELETE', `/api/notes/${selNote}`);
+  notes = notes.filter((n) => n.id !== selNote);
+  clearNoteForm();
+};
+
+/* ---------- VISION BOARD ---------- */
+const saveBoard = () => api('PUT', `/api/boards/${board.id}`, { items: board.items });
+
+function renderBoard() {
+  const el = $('#board');
+  el.innerHTML = '';
+  board.items.forEach((it) => {
+    const d = document.createElement('div');
+    d.className = `card ${it.type}`;
+    d.dataset.id = it.id;
+    d.style.left = it.x + 'px';
+    d.style.top = it.y + 'px';
+    d.style.transform = `rotate(${it.rot}deg)`;
+    if (it.type === 'image') {
+      d.innerHTML = `<img src="${it.src}" alt="">`;
+    } else {
+      d.style.background = it.color;
+      d.innerHTML = `<p contenteditable="true" spellcheck="false">${esc(it.text)}</p>`;
+    }
+    d.innerHTML += `<button class="x" data-del>×</button>`;
+    el.appendChild(d);
+  });
+}
+
+const randomSpot = () => ({ x: 30 + Math.random() * 120, y: 30 + Math.random() * 80, rot: Math.random() * 6 - 3 });
+
+$('#add-sticky').onclick = async () => {
+  board.items.push({ id: uid(), type: 'sticky', color: COLORS[Math.floor(Math.random() * COLORS.length)], text: 'New goal ✿', ...randomSpot() });
+  renderBoard();
+  await saveBoard();
+};
+
+$('#add-img-btn').onclick = () => $('#img-file').click();
+
+$('#img-file').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    board.items.push({ id: uid(), type: 'image', src: reader.result, ...randomSpot() });
+    renderBoard();
+    await saveBoard();
+  };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+};
+
+const boardEl = $('#board');
+
+boardEl.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-del]');
+  if (!btn) return;
+  const id = btn.closest('.card').dataset.id;
+  board.items = board.items.filter((i) => i.id !== id);
+  renderBoard();
+  await saveBoard();
+});
+
+boardEl.addEventListener('pointerdown', (e) => {
+  const card = e.target.closest('.card');
+  if (!card || e.target.closest('[data-del]') || e.target.closest('p[contenteditable]')) return;
+  const it = board.items.find((i) => i.id === card.dataset.id);
+  const r = boardEl.getBoundingClientRect();
+  drag = { it, card, offset: { x: e.clientX - r.left - it.x, y: e.clientY - r.top - it.y } };
+  card.style.zIndex = ++z;
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const r = boardEl.getBoundingClientRect();
+  drag.it.x = Math.max(0, e.clientX - r.left - drag.offset.x);
+  drag.it.y = Math.max(0, e.clientY - r.top - drag.offset.y);
+  drag.card.style.left = drag.it.x + 'px';
+  drag.card.style.top = drag.it.y + 'px';
+});
+
+window.addEventListener('pointerup', () => {
+  if (!drag) return;
+  drag = null;
+  saveBoard();
+});
+
+boardEl.addEventListener('focusout', (e) => {
+  if (!e.target.matches('p[contenteditable]')) return;
+  const it = board.items.find((i) => i.id === e.target.closest('.card').dataset.id);
+  it.text = e.target.textContent;
+  saveBoard();
+});
+
+/* ---------- INIT ---------- */
+async function init() {
+  $('#today').textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', weekday: 'long' });
+  todos = await api('GET', '/api/todos');
+  notes = await api('GET', '/api/notes');
+  const boards = await api('GET', '/api/boards');
+  board = boards[0] || (await api('POST', '/api/boards', { title: 'Vision Board', items: [] }));
+  renderTodos();
+  renderNotes();
+  renderBoard();
+}
+
+init();
+</script>
+</body>
+</html>

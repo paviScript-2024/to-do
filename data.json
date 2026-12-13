@@ -1,0 +1,19 @@
+{
+  "todos": [
+    {
+      "id": "mxlc109dm61eti",
+      "createdAt": 1797135419281,
+      "text": "Ai workshop",
+      "done": false
+    }
+  ],
+  "notes": [],
+  "boards": [
+    {
+      "id": "mxlbzn4t46q2qk",
+      "createdAt": 1797135355613,
+      "title": "Vision Board",
+      "items": []
+    }
+  ]
+}

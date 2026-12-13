@@ -1,0 +1,12 @@
+{
+  "name": "maeum-note",
+  "version": "1.0.0",
+  "private": true,
+  "description": "To-do, notes, and vision board with a Korean hanji aesthetic",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
